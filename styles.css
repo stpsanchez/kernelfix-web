@@ -381,6 +381,7 @@ h3 {
   background: var(--bg-elevated);
   color: var(--text-main);
   font-size: 0.95rem;
+  color-scheme: dark;
 }
 
 .agenda-nav {

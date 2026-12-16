@@ -1,4 +1,4 @@
-const KERNELFIX_WHATSAPP_NUMBER = "573228011779";
+const KERNELFIX_WHATSAPP_NUMBER = "573132179296";
 
 const state = {
   step: 1,
@@ -6,8 +6,8 @@ const state = {
   deviceType: "Portátil",
   placeType: "Casa",
   addressZone: "",
-  dayPref: "",
   timePref: "Mañana (8:00 a. m. - 12:00 m.)",
+  datePref: "",
   contactName: "",
   contactPhone: ""
 };
@@ -32,11 +32,15 @@ function updateStepper() {
 }
 
 function buildWhatsappMessage() {
+  const scheduleText = [state.datePref || "Fecha por definir", state.timePref]
+    .filter(Boolean)
+    .join(" · ");
+
   return [
     "Hola KernelFix, quiero agendar mi llamada de $35.000:",
     `- Equipo: ${state.deviceType} (${state.powerStatus})`,
     `- Lugar: ${state.placeType}${state.addressZone ? " — " + state.addressZone : ""}`,
-    `- Día y hora: ${state.dayPref || "Por confirmar"} · ${state.timePref}`,
+    `- Fecha y franja horaria de llamada: ${scheduleText}`,
     `- Contacto: ${state.contactName || "Sin nombre"} (${state.contactPhone || "Sin teléfono"})`
   ].join("\n");
 }
@@ -116,12 +120,8 @@ function renderStep() {
     });
   } else if (state.step === 3) {
     stepContentEl.innerHTML = `
-      <h3>Paso 3: Día y hora preferida</h3>
+      <h3>Paso 3: Agenda la fecha y la franja horaria de tu llamada</h3>
       <div class="field-grid">
-        <div class="field">
-          <label for="dayPrefInput">Día preferido</label>
-          <input id="dayPrefInput" type="text" placeholder="Ej. Hoy o mañana" value="${state.dayPref}" />
-        </div>
         <div class="field">
           <label for="timePrefInput">Franja horaria</label>
           <select id="timePrefInput">
@@ -130,15 +130,19 @@ function renderStep() {
             <option ${state.timePref === "Final de tarde (5:00 p. m. - 7:30 p. m.)" ? "selected" : ""}>Final de tarde (5:00 p. m. - 7:30 p. m.)</option>
           </select>
         </div>
+        <div class="field">
+          <label for="datePrefInput">Fecha preferida</label>
+          <input id="datePrefInput" type="date" value="${state.datePref}" />
+        </div>
       </div>
     `;
 
-    document.getElementById("dayPrefInput").addEventListener("input", (e) => {
-      state.dayPref = e.target.value.trim();
-    });
-
     document.getElementById("timePrefInput").addEventListener("change", (e) => {
       state.timePref = e.target.value;
+    });
+
+    document.getElementById("datePrefInput").addEventListener("input", (e) => {
+      state.datePref = e.target.value;
     });
   } else {
     stepContentEl.innerHTML = `

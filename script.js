@@ -22,6 +22,44 @@ const copyBtn = document.getElementById("copyMessageBtn");
 const copyStatus = document.getElementById("copyStatus");
 const stepperItems = document.querySelectorAll(".step-indicator");
 
+function validateAddress(rawValue) {
+  const value = (rawValue || "").trim();
+
+  if (!value) {
+    return "Escribe una dirección de referencia para continuar (ej. Carrera 103 # 159-78).";
+  }
+
+  if (value.length < 7) {
+    return "La dirección es muy corta. Incluye vía o sector y número (ej. Calle 63 # 15-20).";
+  }
+
+  const hasAddressKeyword =
+    /\b(calle|cll|cl|carrera|cra|cr|k|transversal|tv|tr|diagonal|dg|diag|avenida|av|autopista|aut|manzana|mz|lote|vereda|barrio|localidad|conjunto|conj|edificio|ed|apto|casa|local|km)\b/i.test(
+      value
+    );
+  const hasNumberOrNomenclatura = /\d/.test(value);
+
+  if (!hasAddressKeyword || !hasNumberOrNomenclatura) {
+    return "Ingresa una dirección válida con tipo de vía/sector y números (ej. Carrera 103 # 159-78 o Barrio Chapinero # 45).";
+  }
+
+  return "";
+}
+
+function showAddressError(message) {
+  const input = document.getElementById("addressZoneInput");
+  const errorEl = document.getElementById("addressError");
+  if (!input || !errorEl) return;
+
+  if (message) {
+    input.classList.add("input-error");
+    errorEl.textContent = message;
+  } else {
+    input.classList.remove("input-error");
+    errorEl.textContent = "";
+  }
+}
+
 function updateStepper() {
   stepperItems.forEach((el) => {
     const s = Number(el.dataset.step);
@@ -103,8 +141,9 @@ function renderStep() {
           .join("")}
       </div>
       <div class="field">
-        <label for="addressZoneInput">Barrio, localidad o dirección de referencia</label>
-        <input id="addressZoneInput" type="text" placeholder="Ej. Chapinero / Calle 63" value="${state.addressZone}" />
+        <label for="addressZoneInput">Dirección de referencia (vía o barrio y número)</label>
+        <input id="addressZoneInput" type="text" placeholder="Ej. Carrera 103 # 159-78" value="${state.addressZone}" />
+        <div id="addressError" class="field-error" role="alert"></div>
       </div>
     `;
 
@@ -115,8 +154,10 @@ function renderStep() {
       });
     });
 
-    document.getElementById("addressZoneInput").addEventListener("input", (e) => {
+    const addressInput = document.getElementById("addressZoneInput");
+    addressInput.addEventListener("input", (e) => {
       state.addressZone = e.target.value.trim();
+      showAddressError("");
     });
   } else if (state.step === 3) {
     stepContentEl.innerHTML = `
@@ -188,6 +229,18 @@ prevBtn.addEventListener("click", () => {
 });
 
 nextBtn.addEventListener("click", () => {
+  if (state.step === 2) {
+    const addressInput = document.getElementById("addressZoneInput");
+    const currentVal = addressInput ? addressInput.value : state.addressZone;
+    const errorMsg = validateAddress(currentVal);
+    if (errorMsg) {
+      showAddressError(errorMsg);
+      if (addressInput) addressInput.focus();
+      return;
+    }
+    state.addressZone = currentVal.trim();
+  }
+
   if (state.step < 4) {
     state.step += 1;
     copyStatus.textContent = "";
